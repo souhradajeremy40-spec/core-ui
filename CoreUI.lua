@@ -1914,11 +1914,11 @@ function Library:CreateWindow(options)
 			Name = "CoreLogo",
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.new(1, -12, 1, -12),
+			Size = UDim2.new(1, -8, 1, -8),
 			BackgroundTransparency = 1,
 			Image = CORE_LOGO_IMAGE,
 			ImageTransparency = 0.04,
-			ScaleType = Enum.ScaleType.Fit,
+			ScaleType = Enum.ScaleType.Crop,
 			ZIndex = 105,
 		}, logoFrame)
 
