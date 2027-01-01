@@ -1918,7 +1918,7 @@ function Library:CreateWindow(options)
 			BackgroundTransparency = 1,
 			Image = CORE_LOGO_IMAGE,
 			ImageTransparency = 0.04,
-			ScaleType = Enum.ScaleType.Crop,
+			ScaleType = Enum.ScaleType.Stretch,
 			ZIndex = 105,
 		}, logoFrame)
 
