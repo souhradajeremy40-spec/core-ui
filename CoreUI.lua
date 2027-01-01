@@ -60,6 +60,7 @@
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
+local ContextActionService = game:GetService("ContextActionService")
 
 local LocalPlayer = Players.LocalPlayer
 local Library = {}
@@ -846,6 +847,26 @@ function Library:CreateWindow(options)
 
 	function window:SetToggleKey(keyCode)
 		self.ToggleKey = keyCode
+		ContextActionService:UnbindAction(self.ToggleActionName)
+		if keyCode == Enum.KeyCode.Unknown then
+			return
+		end
+		ContextActionService:BindActionAtPriority(
+			self.ToggleActionName,
+			function(_, inputState)
+				if inputState ~= Enum.UserInputState.Begin then
+					return Enum.ContextActionResult.Pass
+				end
+				if self.Destroyed or self.ListeningBinding or UserInputService:GetFocusedTextBox() then
+					return Enum.ContextActionResult.Pass
+				end
+				self:Toggle()
+				return Enum.ContextActionResult.Sink
+			end,
+			false,
+			Enum.ContextActionPriority.High.Value + 100,
+			keyCode
+		)
 	end
 
 	function window:Notify(notificationOptions)
@@ -863,6 +884,7 @@ function Library:CreateWindow(options)
 		for _, tween in ipairs(self.Tweens) do
 			tween:Cancel()
 		end
+		ContextActionService:UnbindAction(self.ToggleActionName)
 		gui:Destroy()
 		for index, activeWindow in ipairs(Windows) do
 			if activeWindow == self then
@@ -891,13 +913,6 @@ function Library:CreateWindow(options)
 					or "[" .. binding.Key.Name .. "]"
 				Invoke(binding.Callback, binding.Key, binding.Active)
 			end
-			return
-		end
-		if UserInputService:GetFocusedTextBox() then
-			return
-		end
-		if input.KeyCode == window.ToggleKey then
-			window:Toggle()
 			return
 		end
 		if gameProcessed then
@@ -929,6 +944,10 @@ function Library:CreateWindow(options)
 			end
 		end
 	end)
+
+	window.ToggleActionName = "CoreUI_Toggle_" .. tostring(LocalPlayer.UserId) .. "_"
+		.. tostring(windowTitle):gsub("[^%w_]", "")
+	window:SetToggleKey(window.ToggleKey)
 
 	table.insert(Windows, window)
 
