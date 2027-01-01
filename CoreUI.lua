@@ -893,11 +893,15 @@ function Library:CreateWindow(options)
 			end
 			return
 		end
-		if gameProcessed or UserInputService:GetFocusedTextBox() then
+		if UserInputService:GetFocusedTextBox() then
 			return
 		end
 		if input.KeyCode == window.ToggleKey then
 			window:Toggle()
+			return
+		end
+		if gameProcessed then
+			return
 		end
 
 		for _, binding in ipairs(window.Keybinds) do
