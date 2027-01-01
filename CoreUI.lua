@@ -535,11 +535,12 @@ function Library:CreateWindow(options)
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
 		Image = CORE_LOGO_IMAGE,
-		ImageTransparency = 0.88,
+		ImageTransparency = 0.96,
 		ScaleType = Enum.ScaleType.Fit,
 		ZIndex = 1,
 		Visible = window.LogoWatermark,
 	}, frame)
+	Corner(logoBackdrop, 20)
 	window.LogoBackdrop = logoBackdrop
 
 	local outline = Stroke(frame, window.Theme.Accent, 1.5)
@@ -705,6 +706,7 @@ function Library:CreateWindow(options)
 		BorderSizePixel = 0,
 		ZIndex = 2,
 	}, frame)
+	Corner(sidebar, 20)
 	RegisterThemeObject(window, sidebar, "BackgroundColor3", "Sidebar")
 	local divider = Make("Frame", {
 		Name = "SidebarDivider",
@@ -825,6 +827,7 @@ function Library:CreateWindow(options)
 		BorderSizePixel = 0,
 		ZIndex = 2,
 	}, frame)
+	Corner(header, 20)
 	RegisterThemeObject(window, header, "BackgroundColor3", "Sidebar")
 
 	local headerTitle = NewLabel(header, string.upper(windowTitle), 16, window.Theme.Text, Enum.Font.GothamBold)
@@ -1166,13 +1169,19 @@ function Library:CreateWindow(options)
 		local tabButton = Make("TextButton", {
 			Name = "TabButton_" .. tostring(index),
 			Size = UDim2.new(1, 0, 0, 36),
-			BackgroundTransparency = 1,
+			BackgroundColor3 = self.Theme.Card,
+			BackgroundTransparency = 0.48,
 			BorderSizePixel = 0,
 			Text = "",
 			AutoButtonColor = false,
 			LayoutOrder = index,
 			ZIndex = 6,
 		}, tabHolder)
+		Corner(tabButton, 9)
+		RegisterThemeObject(self, tabButton, "BackgroundColor3", "Card")
+		local tabButtonStroke = Stroke(tabButton, self.Theme.CardBorder)
+		tabButtonStroke.Transparency = 0.38
+		RegisterThemeObject(self, tabButtonStroke, "Color", "CardBorder")
 
 		local iconLabel = NewLabel(tabButton, icon or "✦", 13, self.Theme.SubText, Enum.Font.GothamBold)
 		iconLabel.Position = UDim2.fromOffset(10, 0)
@@ -1213,6 +1222,7 @@ function Library:CreateWindow(options)
 			Button = tabButton,
 			IconLabel = iconLabel,
 			NameLabel = nameLabel,
+			ButtonStroke = tabButtonStroke,
 			Window = self,
 			CurrentCard = nil,
 		}
@@ -1225,8 +1235,12 @@ function Library:CreateWindow(options)
 				otherTab.Page.Visible = false
 				otherTab.IconLabel.TextColor3 = window.Theme.SubText
 				otherTab.NameLabel.TextColor3 = window.Theme.SubText
+				otherTab.Button.BackgroundTransparency = 0.48
+				otherTab.ButtonStroke.Transparency = 0.38
 			end
 			window.CurrentTab = self
+			tabButton.BackgroundTransparency = 0.22
+			tabButtonStroke.Transparency = 0.12
 			page.Visible = true
 			activeTabLabel.Text = string.upper(tabName)
 			glider.Visible = true
