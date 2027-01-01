@@ -69,7 +69,7 @@ local UserInputService = game:GetService("UserInputService")
 local ContextActionService = game:GetService("ContextActionService")
 
 local LocalPlayer = Players.LocalPlayer
-local CORE_LOGO_IMAGE = "rbxassetid://139446870607335"
+local CORE_LOGO_IMAGE = "rbxthumb://type=Asset&id=139446870607335&w=480&h=270"
 local Library = {}
 local Windows = {}
 
@@ -498,13 +498,21 @@ function Library:CreateWindow(options)
 		window.Theme.Accent = options.Accent
 	end
 
+	local guiName = "CoreUI_" .. tostring(windowTitle):gsub("[^%w_]", "")
+	local guiParent = GetGuiParent()
+	for _, existingGui in ipairs(guiParent:GetChildren()) do
+		if existingGui:IsA("ScreenGui") and existingGui.Name == guiName then
+			existingGui:Destroy()
+		end
+	end
+
 	local gui = Make("ScreenGui", {
-		Name = "CoreUI_" .. tostring(windowTitle):gsub("[^%w_]", ""),
+		Name = guiName,
 		ResetOnSpawn = false,
 		DisplayOrder = 50,
 		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 		IgnoreGuiInset = true,
-	}, GetGuiParent())
+	}, guiParent)
 	window.Gui = gui
 
 	local frame = Make("Frame", {
@@ -527,7 +535,7 @@ function Library:CreateWindow(options)
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
 		Image = CORE_LOGO_IMAGE,
-		ImageTransparency = 0.9,
+		ImageTransparency = 0.78,
 		ScaleType = Enum.ScaleType.Fit,
 		ZIndex = 1,
 		Visible = window.LogoWatermark,
@@ -1087,6 +1095,12 @@ function Library:CreateWindow(options)
 			end
 		end
 	end
+
+	AddConnection(window, gui.AncestryChanged, function(_, parent)
+		if parent == nil and not window.Destroyed then
+			window:Destroy()
+		end
+	end)
 
 	AddConnection(window, UserInputService.InputBegan, function(input, gameProcessed)
 		if window.ListeningBinding then
