@@ -1808,15 +1808,6 @@ function Library:CreateWindow(options)
 			Color = ColorSequence.new(window.Theme.Background, window.Theme.Sidebar),
 			Rotation = 35,
 		}, overlay)
-		Make("ImageLabel", {
-			Name = "CoreLogoBackdrop",
-			Size = UDim2.fromScale(1, 1),
-			BackgroundTransparency = 1,
-			Image = CORE_LOGO_IMAGE,
-			ImageTransparency = 0.92,
-			ScaleType = Enum.ScaleType.Fit,
-			ZIndex = 101,
-		}, overlay)
 		local overlayTween = TweenService:Create(
 			overlayGradient,
 			TweenInfo.new(14, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1, true),
