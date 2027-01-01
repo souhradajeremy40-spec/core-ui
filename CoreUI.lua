@@ -18,8 +18,8 @@
             Subtitle = "Reusable script menu",
             ToggleKey = Enum.KeyCode.F4,
             Size = UDim2.fromOffset(820, 540),
-            Theme = "Obsidian Gold",
-            BackgroundStyle = "Aurora Veil",
+            Theme = "Royal Purple",
+            BackgroundStyle = "Velvet Nebula",
             BackgroundEffects = true,
             LogoWatermark = true,
         })
@@ -123,16 +123,16 @@ local ThemePresets = {
 		SubText = Color3.fromRGB(135, 175, 155),
 	},
 	["Royal Purple"] = {
-		Accent = Color3.fromRGB(168, 85, 247),
-		AccentLight = Color3.fromRGB(233, 213, 255),
-		AccentCyan = Color3.fromRGB(216, 180, 254),
-		Background = Color3.fromRGB(16, 11, 22),
-		Sidebar = Color3.fromRGB(24, 16, 32),
-		Card = Color3.fromRGB(24, 16, 32),
-		CardBorder = Color3.fromRGB(52, 30, 68),
-		Border = Color3.fromRGB(80, 42, 105),
-		Text = Color3.fromRGB(250, 242, 255),
-		SubText = Color3.fromRGB(165, 140, 185),
+		Accent = Color3.fromRGB(151, 71, 245),
+		AccentLight = Color3.fromRGB(219, 194, 255),
+		AccentCyan = Color3.fromRGB(188, 143, 255),
+		Background = Color3.fromRGB(9, 6, 16),
+		Sidebar = Color3.fromRGB(15, 10, 25),
+		Card = Color3.fromRGB(23, 16, 36),
+		CardBorder = Color3.fromRGB(48, 31, 74),
+		Border = Color3.fromRGB(61, 43, 88),
+		Text = Color3.fromRGB(248, 243, 255),
+		SubText = Color3.fromRGB(171, 153, 196),
 	},
 	["Sunset Amber"] = {
 		Accent = Color3.fromRGB(245, 158, 11),
@@ -471,8 +471,8 @@ function Library:CreateWindow(options)
 	options = options or {}
 	local windowTitle = options.Title or options.Name or "CORE HUB"
 	local subtitle = options.Subtitle or "Universal Script Hub"
-	local themeName = options.Theme or "Obsidian Gold"
-	local baseTheme = ThemePresets[themeName] or ThemePresets["Obsidian Gold"]
+	local themeName = options.Theme or "Royal Purple"
+	local baseTheme = ThemePresets[themeName] or ThemePresets["Royal Purple"]
 	local window = {
 		Tabs = {},
 		Connections = {},
@@ -484,7 +484,7 @@ function Library:CreateWindow(options)
 		ThemeName = themeName,
 		Theme = CopyTheme(baseTheme),
 		ToggleKey = options.ToggleKey or Enum.KeyCode.F4,
-		BackgroundStyle = BackdropPresets[options.BackgroundStyle] and options.BackgroundStyle or "Aurora Veil",
+		BackgroundStyle = BackdropPresets[options.BackgroundStyle] and options.BackgroundStyle or "Velvet Nebula",
 		BackgroundEffectsEnabled = options.BackgroundEffects ~= false,
 		LogoWatermark = options.LogoWatermark ~= false,
 		ScaleValue = 1,
@@ -535,7 +535,7 @@ function Library:CreateWindow(options)
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
 		Image = CORE_LOGO_IMAGE,
-		ImageTransparency = 0.78,
+		ImageTransparency = 0.88,
 		ScaleType = Enum.ScaleType.Fit,
 		ZIndex = 1,
 		Visible = window.LogoWatermark,
@@ -552,13 +552,13 @@ function Library:CreateWindow(options)
 	local backgroundGradient = Make("UIGradient", {
 		Color = ColorSequence.new(
 			window.Theme.Background,
-			(BackdropPresets[window.BackgroundStyle] or BackdropPresets["Aurora Veil"]).Wash
+			(BackdropPresets[window.BackgroundStyle] or BackdropPresets["Velvet Nebula"]).Wash
 		),
 		Rotation = 35,
 	}, frame)
 	table.insert(window.ThemeUpdaters, function()
 		if backgroundGradient.Parent then
-			local backdrop = BackdropPresets[window.BackgroundStyle] or BackdropPresets["Aurora Veil"]
+			local backdrop = BackdropPresets[window.BackgroundStyle] or BackdropPresets["Velvet Nebula"]
 			backgroundGradient.Color = ColorSequence.new(window.Theme.Background, backdrop.Wash)
 		end
 	end)
@@ -632,7 +632,7 @@ function Library:CreateWindow(options)
 	table.insert(window.Tweens, sheenGradientTween)
 
 	for index = 1, 12 do
-		local backdrop = BackdropPresets[window.BackgroundStyle] or BackdropPresets["Aurora Veil"]
+		local backdrop = BackdropPresets[window.BackgroundStyle] or BackdropPresets["Velvet Nebula"]
 		local dot = Make("Frame", {
 			Name = "AmbientDot",
 			Size = UDim2.fromOffset(math.random(2, 4), math.random(2, 4)),
@@ -647,14 +647,14 @@ function Library:CreateWindow(options)
 		table.insert(window.BackgroundDots, dot)
 		table.insert(window.ThemeUpdaters, function()
 			if dot.Parent then
-				local currentBackdrop = BackdropPresets[window.BackgroundStyle] or BackdropPresets["Aurora Veil"]
+				local currentBackdrop = BackdropPresets[window.BackgroundStyle] or BackdropPresets["Velvet Nebula"]
 				dot.BackgroundColor3 = currentBackdrop.DotColor
 			end
 		end)
 	end
 
 	for index = 1, 3 do
-		local backdrop = BackdropPresets[window.BackgroundStyle] or BackdropPresets["Aurora Veil"]
+		local backdrop = BackdropPresets[window.BackgroundStyle] or BackdropPresets["Velvet Nebula"]
 		local orb = Make("Frame", {
 			Name = "AmbientGlow",
 			AnchorPoint = Vector2.new(0.5, 0.5),
@@ -691,7 +691,7 @@ function Library:CreateWindow(options)
 		table.insert(window.BackgroundOrbs, orb)
 		table.insert(window.ThemeUpdaters, function()
 			if orb.Parent then
-				local currentBackdrop = BackdropPresets[window.BackgroundStyle] or BackdropPresets["Aurora Veil"]
+				local currentBackdrop = BackdropPresets[window.BackgroundStyle] or BackdropPresets["Velvet Nebula"]
 				orb.BackgroundColor3 = currentBackdrop.OrbColors[index]
 			end
 		end)
@@ -1813,7 +1813,7 @@ function Library:CreateWindow(options)
 			Size = UDim2.fromScale(1, 1),
 			BackgroundTransparency = 1,
 			Image = CORE_LOGO_IMAGE,
-			ImageTransparency = 0.48,
+			ImageTransparency = 0.92,
 			ScaleType = Enum.ScaleType.Fit,
 			ZIndex = 101,
 		}, overlay)
@@ -1853,7 +1853,7 @@ function Library:CreateWindow(options)
 			Name = "LoadingCard",
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.fromOffset(500, 306),
+			Size = UDim2.fromOffset(540, 350),
 			BackgroundColor3 = window.Theme.Card,
 			BackgroundTransparency = 0.06,
 			BorderSizePixel = 0,
@@ -1892,8 +1892,8 @@ function Library:CreateWindow(options)
 		local logoFrame = Make("Frame", {
 			Name = "CoreLoadingLogoFrame",
 			AnchorPoint = Vector2.new(0.5, 0),
-			Position = UDim2.new(0.5, 0, 0, 10),
-			Size = UDim2.fromOffset(226, 128),
+			Position = UDim2.new(0.5, 0, 0, 12),
+			Size = UDim2.fromOffset(320, 180),
 			BackgroundColor3 = window.Theme.Background,
 			BackgroundTransparency = 0.12,
 			BorderSizePixel = 0,
@@ -1934,21 +1934,21 @@ function Library:CreateWindow(options)
 		local loadingTitle = NewLabel(card, loadingOptions.Title or "CORE SCRIPT HUB", 17,
 			window.Theme.Text, Enum.Font.GothamBold)
 		loadingTitle.AnchorPoint = Vector2.new(0.5, 0)
-		loadingTitle.Position = UDim2.new(0.5, 0, 0, 142)
+		loadingTitle.Position = UDim2.new(0.5, 0, 0, 198)
 		loadingTitle.Size = UDim2.new(1, -40, 0, 23)
 		loadingTitle.TextXAlignment = Enum.TextXAlignment.Center
 		loadingTitle.ZIndex = 104
 		local loadingSubtitle = NewLabel(card, loadingOptions.Subtitle or "BUILDING YOUR HUB EXPERIENCE", 10,
 			window.Theme.AccentLight, Enum.Font.GothamBold)
 		loadingSubtitle.AnchorPoint = Vector2.new(0.5, 0)
-		loadingSubtitle.Position = UDim2.new(0.5, 0, 0, 166)
+		loadingSubtitle.Position = UDim2.new(0.5, 0, 0, 224)
 		loadingSubtitle.Size = UDim2.new(1, -40, 0, 18)
 		loadingSubtitle.TextXAlignment = Enum.TextXAlignment.Center
 		loadingSubtitle.ZIndex = 104
 
 		local track = Make("Frame", {
 			Name = "ProgressTrack",
-			Position = UDim2.new(0, 34, 0, 204),
+			Position = UDim2.new(0, 34, 0, 260),
 			Size = UDim2.new(1, -68, 0, 7),
 			BackgroundColor3 = window.Theme.Border,
 			BorderSizePixel = 0,
@@ -1975,11 +1975,11 @@ function Library:CreateWindow(options)
 		end)
 
 		local status = NewLabel(card, "Starting CORE...", 11, window.Theme.SubText)
-		status.Position = UDim2.new(0, 34, 0, 222)
+		status.Position = UDim2.new(0, 34, 0, 278)
 		status.Size = UDim2.new(1, -100, 0, 20)
 		status.ZIndex = 104
 		local percent = NewLabel(card, "0%", 11, window.Theme.AccentLight, Enum.Font.GothamBold)
-		percent.Position = UDim2.new(1, -66, 0, 222)
+		percent.Position = UDim2.new(1, -66, 0, 278)
 		percent.Size = UDim2.fromOffset(32, 20)
 		percent.TextXAlignment = Enum.TextXAlignment.Right
 		percent.ZIndex = 104
@@ -2062,8 +2062,8 @@ local Hub = Library:CreateWindow({
 	Subtitle = "Universal Script Collection",
 	Size = UDim2.fromOffset(820, 540),
 	ToggleKey = Enum.KeyCode.F4,
-	Theme = "Obsidian Gold",
-	BackgroundStyle = "Aurora Veil",
+	Theme = "Royal Purple",
+	BackgroundStyle = "Velvet Nebula",
 	BackgroundEffects = true,
 })
 
@@ -2113,7 +2113,7 @@ Appearance:CreateTip("Give CORE your own signature look.", false)
 Appearance:CreateDropdown({
 	Name = "Color Theme",
 	Options = Library:GetThemes(),
-	Default = "Obsidian Gold",
+	Default = "Royal Purple",
 	Callback = function(themeName)
 		Hub:SetTheme(themeName)
 	end,
@@ -2121,14 +2121,14 @@ Appearance:CreateDropdown({
 Appearance:CreateDropdown({
 	Name = "Accent Finish",
 	Options = {"Champagne Gold", "Platinum Ice", "Rose Gold", "Emerald", "Amethyst"},
-	Default = "Champagne Gold",
+	Default = "Amethyst",
 	Callback = function(finish)
 		local accents = {
 			["Champagne Gold"] = Color3.fromRGB(204, 169, 82),
 			["Platinum Ice"] = Color3.fromRGB(139, 188, 225),
 			["Rose Gold"] = Color3.fromRGB(197, 126, 133),
 			Emerald = Color3.fromRGB(88, 169, 126),
-			Amethyst = Color3.fromRGB(148, 112, 208),
+			Amethyst = Color3.fromRGB(151, 71, 245),
 		}
 		Hub:SetAccent(accents[finish])
 	end,
@@ -2138,7 +2138,7 @@ local Backdrop = Settings:CreateSection("Atmosphere")
 Backdrop:CreateDropdown({
 	Name = "Animated Backdrop",
 	Options = Library:GetBackgroundStyles(),
-	Default = "Aurora Veil",
+	Default = "Velvet Nebula",
 	Callback = function(styleName)
 		Hub:SetBackgroundStyle(styleName)
 	end,
