@@ -53,6 +53,8 @@
         Hub:Toggle(visible?) / Hub:Destroy() / Hub:SetTitle(title)
         Hub:SetAccent(Color3) / Hub:SetTheme(themeName)
         Hub:SetToggleKey(Enum.KeyCode) / Hub:Notify(options)
+        Hub:ShowLoadingScreen({Duration = 2.5, Stages = {...}})
+        -- CreateWindow option: LoadingScreen = false, or a table of loading-screen options.
 ]]
 
 local Players = game:GetService("Players")
@@ -391,6 +393,7 @@ function Library:CreateWindow(options)
 		ResetOnSpawn = false,
 		DisplayOrder = 50,
 		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+		IgnoreGuiInset = true,
 	}, GetGuiParent())
 	window.Gui = gui
 
@@ -403,6 +406,7 @@ function Library:CreateWindow(options)
 		BorderSizePixel = 0,
 		Active = true,
 		ClipsDescendants = true,
+		Visible = options.LoadingScreen == false,
 	}, gui)
 	window.Frame = frame
 	RegisterThemeObject(window, frame, "BackgroundColor3", "Background")
@@ -499,6 +503,46 @@ function Library:CreateWindow(options)
 			ZIndex = 0,
 		}, frame)
 		Corner(dot, 5)
+	end
+
+	for index = 1, 3 do
+		local orb = Make("Frame", {
+			Name = "AmbientGlow",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Size = UDim2.fromOffset(index == 1 and 260 or 210, index == 1 and 260 or 210),
+			Position = UDim2.fromScale(index == 1 and 0.14 or (index == 2 and 0.84 or 0.58), index == 1 and 0.18 or (index == 2 and 0.78 or 0.28)),
+			BackgroundColor3 = index == 2 and window.Theme.AccentCyan or window.Theme.Accent,
+			BackgroundTransparency = 0.94,
+			BorderSizePixel = 0,
+			ZIndex = 0,
+		}, frame)
+		Corner(orb, 140)
+		local orbGradient = Make("UIGradient", {
+			Rotation = 35 + (index * 27),
+			Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 0.2),
+				NumberSequenceKeypoint.new(0.5, 0.78),
+				NumberSequenceKeypoint.new(1, 0.15),
+			}),
+		}, orb)
+		local orbTween = TweenService:Create(
+			orb,
+			TweenInfo.new(8 + index * 2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+			{
+				Position = UDim2.fromScale(
+					(index == 1 and 0.22 or (index == 2 and 0.76 or 0.48)),
+					(index == 1 and 0.32 or (index == 2 and 0.68 or 0.42))
+				),
+				BackgroundTransparency = 0.97,
+			}
+		)
+		orbTween:Play()
+		table.insert(window.Tweens, orbTween)
+		table.insert(window.ThemeUpdaters, function()
+			if orb.Parent then
+				orb.BackgroundColor3 = index == 2 and window.Theme.AccentCyan or window.Theme.Accent
+			end
+		end)
 	end
 
 	local sidebar = Make("Frame", {
@@ -759,7 +803,7 @@ function Library:CreateWindow(options)
 		end
 		self.Visible = visible
 		if visible then
-			frame.Visible = true
+			frame.Visible = not (self.LoadingOverlay and self.LoadingOverlay.Parent)
 			TweenService:Create(scale, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
 				Scale = 1,
 			}):Play()
@@ -1502,6 +1546,257 @@ function Library:CreateWindow(options)
 			tab:Select()
 		end
 		return tab
+	end
+
+	function window:ShowLoadingScreen(loadingOptions)
+		loadingOptions = loadingOptions or {}
+		if self.Destroyed or not gui.Parent then
+			return
+		end
+		if self.LoadingOverlay and self.LoadingOverlay.Parent then
+			self.LoadingOverlay:Destroy()
+		end
+
+		local previousDisplayOrder = self.LoadingDisplayOrder or gui.DisplayOrder
+		self.LoadingDisplayOrder = previousDisplayOrder
+		gui.DisplayOrder = 5000
+		frame.Visible = false
+		self.Visible = true
+
+		local overlay = Make("Frame", {
+			Name = "LoadingOverlay",
+			Size = UDim2.fromScale(1, 1),
+			BackgroundColor3 = Color3.fromRGB(5, 6, 12),
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			ZIndex = 100,
+		}, gui)
+		self.LoadingOverlay = overlay
+
+		local overlayGradient = Make("UIGradient", {
+			Color = ColorSequence.new(window.Theme.Background, window.Theme.Sidebar),
+			Rotation = 35,
+		}, overlay)
+		local overlayTween = TweenService:Create(
+			overlayGradient,
+			TweenInfo.new(14, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1, true),
+			{Rotation = 125}
+		)
+		overlayTween:Play()
+		table.insert(window.Tweens, overlayTween)
+
+		for index = 1, 5 do
+			local spark = Make("Frame", {
+				Name = "LoadingSpark",
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(math.random(8, 92) / 100, math.random(12, 88) / 100),
+				Size = UDim2.fromOffset(math.random(2, 4), math.random(2, 4)),
+				BackgroundColor3 = index % 2 == 0 and window.Theme.AccentCyan or window.Theme.AccentLight,
+				BackgroundTransparency = 0.25,
+				BorderSizePixel = 0,
+				ZIndex = 101,
+			}, overlay)
+			Corner(spark, 4)
+			local sparkTween = TweenService:Create(
+				spark,
+				TweenInfo.new(0.7 + index * 0.15, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+				{
+					Size = UDim2.fromOffset(6, 6),
+					BackgroundTransparency = 0.82,
+				}
+			)
+			sparkTween:Play()
+			table.insert(window.Tweens, sparkTween)
+		end
+
+		local card = Make("Frame", {
+			Name = "LoadingCard",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromOffset(500, 306),
+			BackgroundColor3 = window.Theme.Card,
+			BackgroundTransparency = 0.06,
+			BorderSizePixel = 0,
+			ClipsDescendants = true,
+			ZIndex = 102,
+		}, overlay)
+		Corner(card, 22)
+		local cardStroke = Stroke(card, window.Theme.Accent)
+		cardStroke.Transparency = 0.18
+		table.insert(window.ThemeObjects, {
+			Object = card,
+			Property = "BackgroundColor3",
+			ThemeKey = "Card",
+		})
+		table.insert(window.ThemeObjects, {
+			Object = cardStroke,
+			Property = "Color",
+			ThemeKey = "Accent",
+		})
+
+		local cardGradient = Make("UIGradient", {
+			Color = ColorSequence.new(window.Theme.Card, window.Theme.Sidebar),
+			Rotation = 22,
+		}, card)
+		table.insert(window.ThemeUpdaters, function()
+			if cardGradient.Parent then
+				cardGradient.Color = ColorSequence.new(window.Theme.Card, window.Theme.Sidebar)
+			end
+		end)
+
+		local scale = Make("UIScale", {Scale = 0.82}, card)
+		TweenService:Create(scale, TweenInfo.new(0.55, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+			Scale = 1,
+		}):Play()
+
+		local logoRing = Make("Frame", {
+			Name = "CoreLogoRing",
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = UDim2.new(0.5, 0, 0, 22),
+			Size = UDim2.fromOffset(72, 72),
+			BackgroundColor3 = window.Theme.Accent,
+			BorderSizePixel = 0,
+			ZIndex = 104,
+		}, card)
+		Corner(logoRing, 36)
+		RegisterThemeObject(window, logoRing, "BackgroundColor3", "Accent")
+		local ringStroke = Stroke(logoRing, window.Theme.AccentLight, 2)
+		RegisterThemeObject(window, ringStroke, "Color", "AccentLight")
+		local ringGradient = Make("UIGradient", {
+			Color = ColorSequence.new({
+				ColorSequenceKeypoint.new(0, window.Theme.Accent),
+				ColorSequenceKeypoint.new(0.5, window.Theme.AccentCyan),
+				ColorSequenceKeypoint.new(1, window.Theme.AccentLight),
+			}),
+		}, ringStroke)
+		local ringTween = TweenService:Create(
+			ringGradient,
+			TweenInfo.new(3, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1),
+			{Rotation = 360}
+		)
+		ringTween:Play()
+		table.insert(window.Tweens, ringTween)
+
+		Make("ImageLabel", {
+			Name = "Avatar",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.new(1, -8, 1, -8),
+			BackgroundTransparency = 1,
+			Image = string.format("rbxthumb://type=AvatarHeadShot&id=%d&w=150&h=150", LocalPlayer.UserId),
+			ZIndex = 105,
+		}, logoRing)
+
+		local loadingTitle = NewLabel(card, loadingOptions.Title or "CORE UI", 20, window.Theme.Text, Enum.Font.GothamBold)
+		loadingTitle.AnchorPoint = Vector2.new(0.5, 0)
+		loadingTitle.Position = UDim2.new(0.5, 0, 0, 106)
+		loadingTitle.Size = UDim2.new(1, -40, 0, 26)
+		loadingTitle.TextXAlignment = Enum.TextXAlignment.Center
+		loadingTitle.ZIndex = 104
+		local loadingSubtitle = NewLabel(card, loadingOptions.Subtitle or "BUILDING YOUR HUB EXPERIENCE", 10,
+			window.Theme.AccentLight, Enum.Font.GothamBold)
+		loadingSubtitle.AnchorPoint = Vector2.new(0.5, 0)
+		loadingSubtitle.Position = UDim2.new(0.5, 0, 0, 134)
+		loadingSubtitle.Size = UDim2.new(1, -40, 0, 18)
+		loadingSubtitle.TextXAlignment = Enum.TextXAlignment.Center
+		loadingSubtitle.ZIndex = 104
+
+		local track = Make("Frame", {
+			Name = "ProgressTrack",
+			Position = UDim2.new(0, 34, 0, 204),
+			Size = UDim2.new(1, -68, 0, 7),
+			BackgroundColor3 = window.Theme.Border,
+			BorderSizePixel = 0,
+			ZIndex = 104,
+		}, card)
+		Corner(track, 5)
+		local fill = Make("Frame", {
+			Name = "ProgressFill",
+			Size = UDim2.new(0, 0, 1, 0),
+			BackgroundColor3 = window.Theme.Accent,
+			BorderSizePixel = 0,
+			ZIndex = 105,
+		}, track)
+		Corner(fill, 5)
+		RegisterThemeObject(window, track, "BackgroundColor3", "Border")
+		RegisterThemeObject(window, fill, "BackgroundColor3", "Accent")
+		local fillGradient = Make("UIGradient", {
+			Color = ColorSequence.new(window.Theme.Accent, window.Theme.AccentCyan),
+		}, fill)
+		table.insert(window.ThemeUpdaters, function()
+			if fillGradient.Parent then
+				fillGradient.Color = ColorSequence.new(window.Theme.Accent, window.Theme.AccentCyan)
+			end
+		end)
+
+		local status = NewLabel(card, "Starting CORE...", 11, window.Theme.SubText)
+		status.Position = UDim2.new(0, 34, 0, 222)
+		status.Size = UDim2.new(1, -100, 0, 20)
+		status.ZIndex = 104
+		local percent = NewLabel(card, "0%", 11, window.Theme.AccentLight, Enum.Font.GothamBold)
+		percent.Position = UDim2.new(1, -66, 0, 222)
+		percent.Size = UDim2.fromOffset(32, 20)
+		percent.TextXAlignment = Enum.TextXAlignment.Right
+		percent.ZIndex = 104
+		RegisterThemeObject(window, percent, "TextColor3", "AccentLight")
+
+		local duration = math.max(tonumber(loadingOptions.Duration) or 2.4, 0.5)
+		local stages = type(loadingOptions.Stages) == "table" and loadingOptions.Stages or {
+			"Initializing visual system...",
+			"Preparing navigation...",
+			"Building interface components...",
+			"CORE is ready.",
+		}
+		if #stages == 0 then
+			stages = {"CORE is ready."}
+		end
+
+		TweenService:Create(overlay, TweenInfo.new(0.3), {
+			BackgroundTransparency = 0.2,
+		}):Play()
+
+		task.spawn(function()
+			local stepDuration = duration / #stages
+			for index, stage in ipairs(stages) do
+				if self.Destroyed or not overlay.Parent then
+					return
+				end
+				status.Text = tostring(stage)
+				local progress = index / #stages
+				percent.Text = tostring(math.floor(progress * 100)) .. "%"
+				TweenService:Create(fill, TweenInfo.new(stepDuration * 0.9, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+					Size = UDim2.new(progress, 0, 1, 0),
+				}):Play()
+				task.wait(stepDuration)
+			end
+			if self.Destroyed or not overlay.Parent then
+				return
+			end
+			TweenService:Create(scale, TweenInfo.new(0.24, Enum.EasingStyle.Back, Enum.EasingDirection.In), {
+				Scale = 0.9,
+			}):Play()
+			TweenService:Create(overlay, TweenInfo.new(0.24), {
+				BackgroundTransparency = 1,
+			}):Play()
+			task.wait(0.26)
+			if overlay.Parent then
+				overlay:Destroy()
+			end
+			gui.DisplayOrder = previousDisplayOrder
+			self.LoadingDisplayOrder = nil
+			if not self.Destroyed and self.Visible then
+				frame.Visible = true
+				TweenService:Create(self.Scale, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+					Scale = 1,
+				}):Play()
+			end
+		end)
+	end
+
+	if options.LoadingScreen ~= false then
+		window:ShowLoadingScreen(type(options.LoadingScreen) == "table" and options.LoadingScreen or {})
+	else
+		frame.Visible = true
 	end
 
 	return window
