@@ -18,7 +18,9 @@
             Subtitle = "Reusable script menu",
             ToggleKey = Enum.KeyCode.F4,
             Size = UDim2.fromOffset(820, 540),
-            Theme = "Neon Indigo",
+            Theme = "Obsidian Gold",
+            BackgroundStyle = "Aurora Veil",
+            BackgroundEffects = true,
         })
         local Tab = Hub:CreateTab("Main", "⚡")
         local Card = Tab:AddCard("Player")
@@ -52,6 +54,8 @@
     Window methods:
         Hub:Toggle(visible?) / Hub:Destroy() / Hub:SetTitle(title)
         Hub:SetAccent(Color3) / Hub:SetTheme(themeName)
+        Hub:SetBackgroundStyle(styleName) / Hub:SetBackgroundEffectsEnabled(enabled)
+        Hub:SetScale(scale) / Hub:SetToggleKey(Enum.KeyCode)
         Hub:SetToggleKey(Enum.KeyCode) / Hub:Notify(options)
         Hub:ShowLoadingScreen({Duration = 2.5, Stages = {...}})
         -- CreateWindow option: LoadingScreen = false, or a table of loading-screen options.
@@ -150,6 +154,93 @@ local ThemePresets = {
 		Border = Color3.fromRGB(68, 68, 76),
 		Text = Color3.fromRGB(245, 245, 248),
 		SubText = Color3.fromRGB(155, 155, 165),
+	},
+	["Obsidian Gold"] = {
+		Accent = Color3.fromRGB(204, 169, 82),
+		AccentLight = Color3.fromRGB(244, 221, 157),
+		AccentCyan = Color3.fromRGB(221, 202, 149),
+		Background = Color3.fromRGB(9, 10, 13),
+		Sidebar = Color3.fromRGB(16, 16, 19),
+		Card = Color3.fromRGB(23, 23, 27),
+		CardBorder = Color3.fromRGB(57, 49, 32),
+		Border = Color3.fromRGB(57, 54, 46),
+		Text = Color3.fromRGB(248, 245, 237),
+		SubText = Color3.fromRGB(166, 162, 151),
+	},
+	["Sapphire Royale"] = {
+		Accent = Color3.fromRGB(86, 145, 226),
+		AccentLight = Color3.fromRGB(177, 210, 255),
+		AccentCyan = Color3.fromRGB(116, 199, 236),
+		Background = Color3.fromRGB(7, 11, 19),
+		Sidebar = Color3.fromRGB(12, 18, 30),
+		Card = Color3.fromRGB(17, 25, 39),
+		CardBorder = Color3.fromRGB(34, 54, 82),
+		Border = Color3.fromRGB(43, 62, 89),
+		Text = Color3.fromRGB(240, 246, 255),
+		SubText = Color3.fromRGB(145, 164, 191),
+	},
+	["Rosewood Luxe"] = {
+		Accent = Color3.fromRGB(196, 116, 133),
+		AccentLight = Color3.fromRGB(242, 190, 197),
+		AccentCyan = Color3.fromRGB(216, 159, 173),
+		Background = Color3.fromRGB(17, 10, 15),
+		Sidebar = Color3.fromRGB(25, 15, 21),
+		Card = Color3.fromRGB(34, 20, 28),
+		CardBorder = Color3.fromRGB(68, 38, 51),
+		Border = Color3.fromRGB(77, 47, 59),
+		Text = Color3.fromRGB(251, 241, 245),
+		SubText = Color3.fromRGB(183, 151, 164),
+	},
+	["Emerald Velvet"] = {
+		Accent = Color3.fromRGB(105, 178, 135),
+		AccentLight = Color3.fromRGB(190, 230, 202),
+		AccentCyan = Color3.fromRGB(137, 211, 191),
+		Background = Color3.fromRGB(7, 14, 12),
+		Sidebar = Color3.fromRGB(12, 21, 18),
+		Card = Color3.fromRGB(17, 29, 24),
+		CardBorder = Color3.fromRGB(35, 62, 48),
+		Border = Color3.fromRGB(43, 69, 55),
+		Text = Color3.fromRGB(240, 249, 242),
+		SubText = Color3.fromRGB(145, 174, 155),
+	},
+}
+
+local BackdropPresets = {
+	["Aurora Veil"] = {
+		Wash = Color3.fromRGB(23, 27, 49),
+		OrbColors = {
+			Color3.fromRGB(113, 91, 214),
+			Color3.fromRGB(63, 180, 214),
+			Color3.fromRGB(112, 113, 233),
+		},
+		DotColor = Color3.fromRGB(174, 196, 255),
+	},
+	["Champagne Haze"] = {
+		Wash = Color3.fromRGB(43, 31, 25),
+		OrbColors = {
+			Color3.fromRGB(207, 159, 73),
+			Color3.fromRGB(191, 111, 92),
+			Color3.fromRGB(220, 198, 142),
+		},
+		DotColor = Color3.fromRGB(250, 220, 159),
+	},
+	["Velvet Nebula"] = {
+		Wash = Color3.fromRGB(35, 22, 46),
+		OrbColors = {
+			Color3.fromRGB(154, 83, 211),
+			Color3.fromRGB(95, 106, 226),
+			Color3.fromRGB(210, 91, 169),
+		},
+		DotColor = Color3.fromRGB(224, 185, 255),
+	},
+	["Arctic Glass"] = {
+		Wash = Color3.fromRGB(20, 38, 49),
+		OrbColors = {
+			Color3.fromRGB(69, 169, 214),
+			Color3.fromRGB(110, 211, 222),
+			Color3.fromRGB(104, 132, 224),
+		},
+		DotColor = Color3.fromRGB(181, 232, 255),
 	},
 }
 
@@ -364,12 +455,21 @@ function Library:GetThemes()
 	return names
 end
 
+function Library:GetBackgroundStyles()
+	local names = {}
+	for name in pairs(BackdropPresets) do
+		table.insert(names, name)
+	end
+	table.sort(names)
+	return names
+end
+
 function Library:CreateWindow(options)
 	options = options or {}
 	local windowTitle = options.Title or options.Name or "CORE HUB"
 	local subtitle = options.Subtitle or "Universal Script Hub"
-	local themeName = options.Theme or "Neon Indigo"
-	local baseTheme = ThemePresets[themeName] or ThemePresets["Neon Indigo"]
+	local themeName = options.Theme or "Obsidian Gold"
+	local baseTheme = ThemePresets[themeName] or ThemePresets["Obsidian Gold"]
 	local window = {
 		Tabs = {},
 		Connections = {},
@@ -381,6 +481,11 @@ function Library:CreateWindow(options)
 		ThemeName = themeName,
 		Theme = CopyTheme(baseTheme),
 		ToggleKey = options.ToggleKey or Enum.KeyCode.F4,
+		BackgroundStyle = BackdropPresets[options.BackgroundStyle] and options.BackgroundStyle or "Aurora Veil",
+		BackgroundEffectsEnabled = options.BackgroundEffects ~= false,
+		ScaleValue = 1,
+		BackgroundOrbs = {},
+		BackgroundDots = {},
 		ListeningBinding = nil,
 		Destroyed = false,
 	}
@@ -421,14 +526,25 @@ function Library:CreateWindow(options)
 	RegisterThemeObject(window, softOutline, "Color", "Accent")
 
 	local backgroundGradient = Make("UIGradient", {
-		Color = ColorSequence.new(window.Theme.Background, window.Theme.Sidebar),
+		Color = ColorSequence.new(
+			window.Theme.Background,
+			(BackdropPresets[window.BackgroundStyle] or BackdropPresets["Aurora Veil"]).Wash
+		),
 		Rotation = 35,
 	}, frame)
 	table.insert(window.ThemeUpdaters, function()
 		if backgroundGradient.Parent then
-			backgroundGradient.Color = ColorSequence.new(window.Theme.Background, window.Theme.Sidebar)
+			local backdrop = BackdropPresets[window.BackgroundStyle] or BackdropPresets["Aurora Veil"]
+			backgroundGradient.Color = ColorSequence.new(window.Theme.Background, backdrop.Wash)
 		end
 	end)
+	local backgroundGradientTween = TweenService:Create(
+		backgroundGradient,
+		TweenInfo.new(24, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1),
+		{Rotation = 395}
+	)
+	backgroundGradientTween:Play()
+	table.insert(window.Tweens, backgroundGradientTween)
 	local outlineGradient = Make("UIGradient", {
 		Color = ColorSequence.new({
 			ColorSequenceKeypoint.new(0, window.Theme.Accent),
@@ -492,30 +608,39 @@ function Library:CreateWindow(options)
 	table.insert(window.Tweens, sheenGradientTween)
 
 	for index = 1, 12 do
+		local backdrop = BackdropPresets[window.BackgroundStyle] or BackdropPresets["Aurora Veil"]
 		local dot = Make("Frame", {
 			Name = "AmbientDot",
 			Size = UDim2.fromOffset(math.random(2, 4), math.random(2, 4)),
 			Position = UDim2.fromScale(math.random(), math.random()),
-			BackgroundColor3 = index % 2 == 0
-				and Color3.fromRGB(167, 139, 250)
-				or Color3.fromRGB(125, 211, 252),
+			BackgroundColor3 = backdrop.DotColor,
 			BackgroundTransparency = math.random(70, 88) / 100,
 			BorderSizePixel = 0,
 			ZIndex = 0,
+			Visible = window.BackgroundEffectsEnabled,
 		}, frame)
 		Corner(dot, 5)
+		table.insert(window.BackgroundDots, dot)
+		table.insert(window.ThemeUpdaters, function()
+			if dot.Parent then
+				local currentBackdrop = BackdropPresets[window.BackgroundStyle] or BackdropPresets["Aurora Veil"]
+				dot.BackgroundColor3 = currentBackdrop.DotColor
+			end
+		end)
 	end
 
 	for index = 1, 3 do
+		local backdrop = BackdropPresets[window.BackgroundStyle] or BackdropPresets["Aurora Veil"]
 		local orb = Make("Frame", {
 			Name = "AmbientGlow",
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Size = UDim2.fromOffset(index == 1 and 260 or 210, index == 1 and 260 or 210),
 			Position = UDim2.fromScale(index == 1 and 0.14 or (index == 2 and 0.84 or 0.58), index == 1 and 0.18 or (index == 2 and 0.78 or 0.28)),
-			BackgroundColor3 = index == 2 and window.Theme.AccentCyan or window.Theme.Accent,
+			BackgroundColor3 = backdrop.OrbColors[index],
 			BackgroundTransparency = 0.94,
 			BorderSizePixel = 0,
 			ZIndex = 0,
+			Visible = window.BackgroundEffectsEnabled,
 		}, frame)
 		Corner(orb, 140)
 		local orbGradient = Make("UIGradient", {
@@ -539,9 +664,11 @@ function Library:CreateWindow(options)
 		)
 		orbTween:Play()
 		table.insert(window.Tweens, orbTween)
+		table.insert(window.BackgroundOrbs, orb)
 		table.insert(window.ThemeUpdaters, function()
 			if orb.Parent then
-				orb.BackgroundColor3 = index == 2 and window.Theme.AccentCyan or window.Theme.Accent
+				local currentBackdrop = BackdropPresets[window.BackgroundStyle] or BackdropPresets["Aurora Veil"]
+				orb.BackgroundColor3 = currentBackdrop.OrbColors[index]
 			end
 		end)
 	end
@@ -628,12 +755,14 @@ function Library:CreateWindow(options)
 		Name = "GliderPill",
 		Size = UDim2.new(1, -8, 0, 36),
 		Position = UDim2.fromOffset(4, 0),
-		BackgroundColor3 = Color3.fromRGB(32, 32, 48),
+		BackgroundColor3 = window.Theme.Accent,
+		BackgroundTransparency = 0.91,
 		BorderSizePixel = 0,
 		Visible = false,
 		ZIndex = 3,
 	}, tabContainer)
 	Corner(glider, 10)
+	RegisterThemeObject(window, glider, "BackgroundColor3", "Accent")
 	local gliderAccent = Make("Frame", {
 		Size = UDim2.new(0, 3, 0, 18),
 		Position = UDim2.new(0, 4, 0.5, -9),
@@ -806,11 +935,11 @@ function Library:CreateWindow(options)
 		if visible then
 			frame.Visible = not (self.LoadingOverlay and self.LoadingOverlay.Parent)
 			TweenService:Create(scale, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
-				Scale = 1,
+				Scale = self.ScaleValue,
 			}):Play()
 		else
 			local tween = TweenService:Create(scale, TweenInfo.new(0.18, Enum.EasingStyle.Quint), {
-				Scale = 0.92,
+				Scale = self.ScaleValue * 0.92,
 			})
 			tween.Completed:Connect(function()
 				if not self.Visible and frame.Parent then
@@ -842,6 +971,48 @@ function Library:CreateWindow(options)
 		end
 		self.ThemeName = name
 		ApplyTheme(self, preset)
+		return true
+	end
+
+	function window:SetBackgroundStyle(name)
+		local preset = BackdropPresets[name]
+		if not preset then
+			return false
+		end
+		self.BackgroundStyle = name
+		for _, dot in ipairs(self.BackgroundDots) do
+			if dot.Parent then
+				dot.BackgroundColor3 = preset.DotColor
+			end
+		end
+		for index, orb in ipairs(self.BackgroundOrbs) do
+			if orb.Parent then
+				orb.BackgroundColor3 = preset.OrbColors[index]
+			end
+		end
+		for _, update in ipairs(self.ThemeUpdaters) do
+			update()
+		end
+		return true
+	end
+
+	function window:SetBackgroundEffectsEnabled(enabled)
+		self.BackgroundEffectsEnabled = enabled == true
+		for _, dot in ipairs(self.BackgroundDots) do
+			dot.Visible = self.BackgroundEffectsEnabled
+		end
+		for _, orb in ipairs(self.BackgroundOrbs) do
+			orb.Visible = self.BackgroundEffectsEnabled
+		end
+	end
+
+	function window:SetScale(value)
+		if type(value) ~= "number" then
+			return false
+		end
+		local targetScale = math.clamp(value, 0.8, 1.15)
+		self.ScaleValue = targetScale
+		self.Scale.Scale = targetScale
 		return true
 	end
 
@@ -1810,7 +1981,7 @@ function Library:CreateWindow(options)
 			if not self.Destroyed and self.Visible then
 				frame.Visible = true
 				TweenService:Create(self.Scale, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
-					Scale = 1,
+					Scale = self.ScaleValue,
 				}):Play()
 			end
 		end)
@@ -1840,7 +2011,9 @@ local Hub = Library:CreateWindow({
 	Subtitle = "Universal Script Collection",
 	Size = UDim2.fromOffset(820, 540),
 	ToggleKey = Enum.KeyCode.F4,
-	Theme = "Neon Indigo",
+	Theme = "Obsidian Gold",
+	BackgroundStyle = "Aurora Veil",
+	BackgroundEffects = true,
 })
 
 local Home = Hub:CreateTab("Home", "⌂")
@@ -1884,16 +2057,63 @@ Features:CreateButton({
 })
 
 local Settings = Hub:CreateTab("Settings", "⚙")
-local Appearance = Settings:CreateSection("Appearance")
+local Appearance = Settings:CreateSection("Color & Finish")
+Appearance:CreateTip("Give CORE your own signature look.", false)
 Appearance:CreateDropdown({
 	Name = "Color Theme",
 	Options = Library:GetThemes(),
-	Default = "Neon Indigo",
+	Default = "Obsidian Gold",
 	Callback = function(themeName)
 		Hub:SetTheme(themeName)
 	end,
 })
-Appearance:CreateKeybind({
+Appearance:CreateDropdown({
+	Name = "Accent Finish",
+	Options = {"Champagne Gold", "Platinum Ice", "Rose Gold", "Emerald", "Amethyst"},
+	Default = "Champagne Gold",
+	Callback = function(finish)
+		local accents = {
+			["Champagne Gold"] = Color3.fromRGB(204, 169, 82),
+			["Platinum Ice"] = Color3.fromRGB(139, 188, 225),
+			["Rose Gold"] = Color3.fromRGB(197, 126, 133),
+			Emerald = Color3.fromRGB(88, 169, 126),
+			Amethyst = Color3.fromRGB(148, 112, 208),
+		}
+		Hub:SetAccent(accents[finish])
+	end,
+})
+
+local Backdrop = Settings:CreateSection("Atmosphere")
+Backdrop:CreateDropdown({
+	Name = "Animated Backdrop",
+	Options = Library:GetBackgroundStyles(),
+	Default = "Aurora Veil",
+	Callback = function(styleName)
+		Hub:SetBackgroundStyle(styleName)
+	end,
+})
+Backdrop:CreateToggle({
+	Name = "Ambient Lights & Stars",
+	Default = true,
+	Callback = function(enabled)
+		Hub:SetBackgroundEffectsEnabled(enabled)
+	end,
+})
+
+local Display = Settings:CreateSection("Display")
+Display:CreateSlider({
+	Name = "Interface Scale",
+	Min = 85,
+	Max = 115,
+	Default = 100,
+	Decimals = 0,
+	Suffix = "%",
+	Callback = function(value)
+		Hub:SetScale(value / 100)
+	end,
+})
+
+Display:CreateKeybind({
 	Name = "Menu Toggle Key",
 	Default = Enum.KeyCode.F4,
 	Callback = function(key)
