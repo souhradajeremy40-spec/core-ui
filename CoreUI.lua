@@ -16,7 +16,7 @@
         local Hub = CoreUI:CreateWindow({
             Title = "My Hub",
             Subtitle = "Reusable script menu",
-            ToggleKey = Enum.KeyCode.RightShift,
+            ToggleKey = Enum.KeyCode.F4,
             Size = UDim2.fromOffset(820, 540),
             Theme = "Neon Indigo",
         })
@@ -380,7 +380,7 @@ function Library:CreateWindow(options)
 		Visible = true,
 		ThemeName = themeName,
 		Theme = CopyTheme(baseTheme),
-		ToggleKey = options.ToggleKey or Enum.KeyCode.RightShift,
+		ToggleKey = options.ToggleKey or Enum.KeyCode.F4,
 		ListeningBinding = nil,
 		Destroyed = false,
 	}
@@ -1839,7 +1839,7 @@ local Hub = Library:CreateWindow({
 	Title = "CORE HUB",
 	Subtitle = "Universal Script Collection",
 	Size = UDim2.fromOffset(820, 540),
-	ToggleKey = Enum.KeyCode.RightShift,
+	ToggleKey = Enum.KeyCode.F4,
 	Theme = "Neon Indigo",
 })
 
@@ -1895,7 +1895,7 @@ Appearance:CreateDropdown({
 })
 Appearance:CreateKeybind({
 	Name = "Menu Toggle Key",
-	Default = Enum.KeyCode.RightShift,
+	Default = Enum.KeyCode.F4,
 	Callback = function(key)
 		Hub:SetToggleKey(key)
 	end,
