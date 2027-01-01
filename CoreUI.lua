@@ -17,7 +17,7 @@
             Title = "My Hub",
             Subtitle = "Reusable script menu",
             ToggleKey = Enum.KeyCode.RightShift,
-            Size = UDim2.fromOffset(720, 480),
+            Size = UDim2.fromOffset(820, 540),
             Theme = "Neon Indigo",
         })
         local Tab = Hub:CreateTab("Main", "⚡")
@@ -68,13 +68,13 @@ local ThemePresets = {
 		Accent = Color3.fromRGB(99, 102, 241),
 		AccentLight = Color3.fromRGB(167, 139, 250),
 		AccentCyan = Color3.fromRGB(125, 211, 252),
-		Background = Color3.fromRGB(11, 11, 17),
-		Sidebar = Color3.fromRGB(15, 15, 22),
-		Card = Color3.fromRGB(18, 18, 28),
-		CardBorder = Color3.fromRGB(38, 38, 58),
-		Border = Color3.fromRGB(60, 60, 90),
+		Background = Color3.fromRGB(8, 9, 17),
+		Sidebar = Color3.fromRGB(13, 15, 27),
+		Card = Color3.fromRGB(19, 21, 37),
+		CardBorder = Color3.fromRGB(38, 42, 68),
+		Border = Color3.fromRGB(48, 52, 82),
 		Text = Color3.fromRGB(245, 245, 255),
-		SubText = Color3.fromRGB(145, 145, 175),
+		SubText = Color3.fromRGB(151, 156, 184),
 	},
 	["Cyber Cyan"] = {
 		Accent = Color3.fromRGB(6, 182, 212),
@@ -396,7 +396,7 @@ function Library:CreateWindow(options)
 
 	local frame = Make("Frame", {
 		Name = "MainFrame",
-		Size = options.Size or UDim2.fromOffset(720, 480),
+		Size = options.Size or UDim2.fromOffset(820, 540),
 		Position = options.Position or UDim2.fromScale(0.5, 0.5),
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		BackgroundColor3 = window.Theme.Background,
@@ -410,14 +410,36 @@ function Library:CreateWindow(options)
 
 	local outline = Stroke(frame, window.Theme.Accent, 1.5)
 	RegisterThemeObject(window, outline, "Color", "Accent")
+	outline.Transparency = 0.12
+	local softOutline = Stroke(frame, window.Theme.Accent, 4)
+	softOutline.Transparency = 0.78
+	RegisterThemeObject(window, softOutline, "Color", "Accent")
 
+	local backgroundGradient = Make("UIGradient", {
+		Color = ColorSequence.new(window.Theme.Background, window.Theme.Sidebar),
+		Rotation = 35,
+	}, frame)
+	table.insert(window.ThemeUpdaters, function()
+		if backgroundGradient.Parent then
+			backgroundGradient.Color = ColorSequence.new(window.Theme.Background, window.Theme.Sidebar)
+		end
+	end)
 	local outlineGradient = Make("UIGradient", {
 		Color = ColorSequence.new({
-			ColorSequenceKeypoint.new(0, Color3.fromRGB(147, 51, 234)),
-			ColorSequenceKeypoint.new(0.5, Color3.fromRGB(56, 189, 248)),
-			ColorSequenceKeypoint.new(1, Color3.fromRGB(147, 51, 234)),
+			ColorSequenceKeypoint.new(0, window.Theme.Accent),
+			ColorSequenceKeypoint.new(0.5, window.Theme.AccentCyan),
+			ColorSequenceKeypoint.new(1, window.Theme.AccentLight),
 		}),
 	}, outline)
+	table.insert(window.ThemeUpdaters, function()
+		if outlineGradient.Parent then
+			outlineGradient.Color = ColorSequence.new({
+				ColorSequenceKeypoint.new(0, window.Theme.Accent),
+				ColorSequenceKeypoint.new(0.5, window.Theme.AccentCyan),
+				ColorSequenceKeypoint.new(1, window.Theme.AccentLight),
+			})
+		end
+	end)
 	local gradientTween = TweenService:Create(
 		outlineGradient,
 		TweenInfo.new(8, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1),
@@ -441,7 +463,7 @@ function Library:CreateWindow(options)
 		BorderSizePixel = 0,
 		ZIndex = 0,
 	}, frame)
-	Make("UIGradient", {
+	local sheenGradient = Make("UIGradient", {
 		Color = ColorSequence.new({
 			ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
 			ColorSequenceKeypoint.new(0.5, Color3.fromRGB(147, 197, 253)),
@@ -456,6 +478,13 @@ function Library:CreateWindow(options)
 		}),
 		Rotation = 45,
 	}, sheen)
+	local sheenGradientTween = TweenService:Create(
+		sheenGradient,
+		TweenInfo.new(8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+		{Offset = Vector2.new(0.65, 0.65)}
+	)
+	sheenGradientTween:Play()
+	table.insert(window.Tweens, sheenGradientTween)
 
 	for index = 1, 12 do
 		local dot = Make("Frame", {
@@ -493,7 +522,7 @@ function Library:CreateWindow(options)
 
 	local profileCard = Make("Frame", {
 		Name = "ProfileCard",
-		Size = UDim2.new(1, -24, 0, 60),
+		Size = UDim2.new(1, -24, 0, 68),
 		Position = UDim2.fromOffset(12, 14),
 		BackgroundColor3 = window.Theme.Card,
 		BackgroundTransparency = 0.18,
@@ -506,8 +535,8 @@ function Library:CreateWindow(options)
 	RegisterThemeObject(window, profileStroke, "Color", "CardBorder")
 
 	local avatarBadge = Make("Frame", {
-		Size = UDim2.fromOffset(42, 42),
-		Position = UDim2.new(0, 8, 0.5, -21),
+		Size = UDim2.fromOffset(46, 46),
+		Position = UDim2.new(0, 8, 0.5, -23),
 		BackgroundColor3 = window.Theme.Accent,
 		BorderSizePixel = 0,
 		ZIndex = 4,
@@ -525,20 +554,20 @@ function Library:CreateWindow(options)
 	Corner(avatarBadge.Avatar, 20)
 
 	local playerName = NewLabel(profileCard, LocalPlayer.DisplayName, 13, window.Theme.Text, Enum.Font.GothamBold)
-	playerName.Position = UDim2.fromOffset(58, 11)
+	playerName.Position = UDim2.fromOffset(62, 14)
 	playerName.Size = UDim2.new(1, -66, 0, 18)
 	playerName.ZIndex = 4
 	RegisterThemeObject(window, playerName, "TextColor3", "Text")
 	local userName = NewLabel(profileCard, "@" .. LocalPlayer.Name, 11, window.Theme.AccentLight)
-	userName.Position = UDim2.fromOffset(58, 29)
+	userName.Position = UDim2.fromOffset(62, 34)
 	userName.Size = UDim2.new(1, -66, 0, 16)
 	userName.ZIndex = 4
 	RegisterThemeObject(window, userName, "TextColor3", "AccentLight")
 
 	local tabContainer = Make("ScrollingFrame", {
 		Name = "TabButtonContainer",
-		Size = UDim2.new(1, -14, 1, -116),
-		Position = UDim2.fromOffset(7, 82),
+		Size = UDim2.new(1, -14, 1, -142),
+		Position = UDim2.fromOffset(7, 98),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 3,
@@ -552,7 +581,7 @@ function Library:CreateWindow(options)
 
 	local glider = Make("Frame", {
 		Name = "GliderPill",
-		Size = UDim2.new(1, -8, 0, 34),
+		Size = UDim2.new(1, -8, 0, 36),
 		Position = UDim2.fromOffset(4, 0),
 		BackgroundColor3 = Color3.fromRGB(32, 32, 48),
 		BorderSizePixel = 0,
@@ -580,18 +609,18 @@ function Library:CreateWindow(options)
 	}, tabContainer)
 	Make("UIListLayout", {
 		SortOrder = Enum.SortOrder.LayoutOrder,
-		Padding = UDim.new(0, 3),
+		Padding = UDim.new(0, 4),
 	}, tabHolder)
 
 	local telemetry = NewLabel(sidebar, "CORE UI  •  READY", 10, window.Theme.SubText)
-	telemetry.Position = UDim2.new(0, 12, 1, -26)
+	telemetry.Position = UDim2.new(0, 12, 1, -30)
 	telemetry.Size = UDim2.new(1, -24, 0, 18)
 	telemetry.ZIndex = 3
 	RegisterThemeObject(window, telemetry, "TextColor3", "SubText")
 
 	local header = Make("Frame", {
 		Name = "HeaderBar",
-		Size = UDim2.new(1, -200, 0, 54),
+		Size = UDim2.new(1, -200, 0, 66),
 		Position = UDim2.fromOffset(200, 0),
 		BackgroundColor3 = window.Theme.Sidebar,
 		BackgroundTransparency = 0.22,
@@ -601,13 +630,58 @@ function Library:CreateWindow(options)
 	RegisterThemeObject(window, header, "BackgroundColor3", "Sidebar")
 
 	local headerTitle = NewLabel(header, string.upper(windowTitle), 16, window.Theme.Text, Enum.Font.GothamBold)
-	headerTitle.Position = UDim2.fromOffset(20, 8)
-	headerTitle.Size = UDim2.new(1, -60, 0, 22)
+	headerTitle.Position = UDim2.fromOffset(22, 10)
+	headerTitle.Size = UDim2.new(1, -250, 0, 22)
 	RegisterThemeObject(window, headerTitle, "TextColor3", "Text")
 	local headerSubtitle = NewLabel(header, subtitle, 11, window.Theme.AccentLight)
-	headerSubtitle.Position = UDim2.fromOffset(20, 29)
-	headerSubtitle.Size = UDim2.new(1, -60, 0, 16)
+	headerSubtitle.Position = UDim2.fromOffset(22, 33)
+	headerSubtitle.Size = UDim2.new(1, -250, 0, 16)
 	RegisterThemeObject(window, headerSubtitle, "TextColor3", "AccentLight")
+
+	local activeTabChip = Make("Frame", {
+		Name = "ActiveTabChip",
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -54, 0, 18),
+		Size = UDim2.fromOffset(142, 30),
+		BackgroundColor3 = window.Theme.Card,
+		BorderSizePixel = 0,
+		ZIndex = 4,
+	}, header)
+	Corner(activeTabChip, 9)
+	local chipStroke = Stroke(activeTabChip, window.Theme.CardBorder)
+	RegisterThemeObject(window, activeTabChip, "BackgroundColor3", "Card")
+	RegisterThemeObject(window, chipStroke, "Color", "CardBorder")
+	local chipDot = Make("Frame", {
+		Size = UDim2.fromOffset(7, 7),
+		Position = UDim2.new(0, 11, 0.5, -3.5),
+		BackgroundColor3 = window.Theme.Accent,
+		BorderSizePixel = 0,
+		ZIndex = 5,
+	}, activeTabChip)
+	Corner(chipDot, 4)
+	RegisterThemeObject(window, chipDot, "BackgroundColor3", "Accent")
+	local activeTabLabel = NewLabel(activeTabChip, "HOME", 10, window.Theme.AccentLight, Enum.Font.GothamBold)
+	activeTabLabel.Position = UDim2.fromOffset(25, 0)
+	activeTabLabel.Size = UDim2.new(1, -32, 1, 0)
+	activeTabLabel.ZIndex = 5
+	RegisterThemeObject(window, activeTabLabel, "TextColor3", "AccentLight")
+
+	local headerAccentLine = Make("Frame", {
+		Name = "AccentLine",
+		Size = UDim2.new(1, 0, 0, 2),
+		Position = UDim2.new(0, 0, 1, -2),
+		BackgroundColor3 = window.Theme.Accent,
+		BorderSizePixel = 0,
+		ZIndex = 3,
+	}, header)
+	RegisterThemeObject(window, headerAccentLine, "BackgroundColor3", "Accent")
+	local headerLineGradient = Make("UIGradient", {
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.45),
+			NumberSequenceKeypoint.new(0.5, 0),
+			NumberSequenceKeypoint.new(1, 0.45),
+		}),
+	}, headerAccentLine)
 
 	local closeButton = NewButton(header, "×", window.Theme)
 	closeButton.Name = "Close"
@@ -615,14 +689,28 @@ function Library:CreateWindow(options)
 	closeButton.Size = UDim2.fromOffset(30, 30)
 	closeButton.TextSize = 19
 	closeButton.BackgroundTransparency = 1
+	closeButton.TextColor3 = window.Theme.SubText
+	AddConnection(window, closeButton.MouseEnter, function()
+		TweenService:Create(closeButton, TweenInfo.new(0.12), {
+			BackgroundTransparency = 0,
+			BackgroundColor3 = Color3.fromRGB(180, 55, 75),
+			TextColor3 = Color3.new(1, 1, 1),
+		}):Play()
+	end)
+	AddConnection(window, closeButton.MouseLeave, function()
+		TweenService:Create(closeButton, TweenInfo.new(0.12), {
+			BackgroundTransparency = 1,
+			TextColor3 = window.Theme.SubText,
+		}):Play()
+	end)
 	AddConnection(window, closeButton.MouseButton1Click, function()
 		window:Toggle(false)
 	end)
 
 	local pageContainer = Make("Frame", {
 		Name = "PageContainer",
-		Size = UDim2.new(1, -200, 1, -54),
-		Position = UDim2.fromOffset(200, 54),
+		Size = UDim2.new(1, -200, 1, -66),
+		Position = UDim2.fromOffset(200, 66),
 		BackgroundTransparency = 1,
 		ClipsDescendants = true,
 		ZIndex = 2,
@@ -802,7 +890,7 @@ function Library:CreateWindow(options)
 
 		local tabButton = Make("TextButton", {
 			Name = "TabButton_" .. tostring(index),
-			Size = UDim2.new(1, 0, 0, 34),
+			Size = UDim2.new(1, 0, 0, 36),
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
 			Text = "",
@@ -813,7 +901,7 @@ function Library:CreateWindow(options)
 
 		local iconLabel = NewLabel(tabButton, icon or "✦", 13, self.Theme.SubText, Enum.Font.GothamBold)
 		iconLabel.Position = UDim2.fromOffset(10, 0)
-		iconLabel.Size = UDim2.fromOffset(20, 34)
+		iconLabel.Size = UDim2.fromOffset(20, 36)
 		iconLabel.TextXAlignment = Enum.TextXAlignment.Center
 		iconLabel.ZIndex = 7
 
@@ -865,9 +953,10 @@ function Library:CreateWindow(options)
 			end
 			window.CurrentTab = self
 			page.Visible = true
+			activeTabLabel.Text = string.upper(tabName)
 			glider.Visible = true
 			TweenService:Create(glider, TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
-				Position = UDim2.new(0, 4, 0, (index - 1) * 37),
+				Position = UDim2.new(0, 4, 0, (index - 1) * 40),
 			}):Play()
 			iconLabel.TextColor3 = window.Theme.Accent
 			nameLabel.TextColor3 = window.Theme.Text
@@ -883,15 +972,33 @@ function Library:CreateWindow(options)
 				Size = UDim2.new(1, 0, 0, 0),
 				AutomaticSize = Enum.AutomaticSize.Y,
 				BackgroundColor3 = window.Theme.Card,
-				BackgroundTransparency = 0.12,
+				BackgroundTransparency = 0.04,
 				BorderSizePixel = 0,
 				LayoutOrder = #page:GetChildren(),
 				ZIndex = 3,
 			}, page)
 			RegisterThemeObject(window, card, "BackgroundColor3", "Card")
-			Corner(card, 14)
+			Corner(card, 15)
 			local cardStroke = Stroke(card, window.Theme.CardBorder)
 			RegisterThemeObject(window, cardStroke, "Color", "CardBorder")
+			cardStroke.Transparency = 0.18
+			local cardAccent = Make("Frame", {
+				Name = "AccentEdge",
+				Size = UDim2.new(1, -28, 0, 2),
+				Position = UDim2.new(0, 14, 0, 0),
+				BackgroundColor3 = window.Theme.Accent,
+				BorderSizePixel = 0,
+				ZIndex = 4,
+			}, card)
+			Corner(cardAccent, 2)
+			RegisterThemeObject(window, cardAccent, "BackgroundColor3", "Accent")
+			Make("UIGradient", {
+				Transparency = NumberSequence.new({
+					NumberSequenceKeypoint.new(0, 0.65),
+					NumberSequenceKeypoint.new(0.5, 0),
+					NumberSequenceKeypoint.new(1, 0.65),
+				}),
+			}, cardAccent)
 			Make("UIListLayout", {
 				SortOrder = Enum.SortOrder.LayoutOrder,
 				Padding = UDim.new(0, 9),
@@ -918,24 +1025,50 @@ function Library:CreateWindow(options)
 
 		function tab:AddButton(parentCard, label, callback, destructive)
 			local button = NewButton(parentCard, label, window.Theme)
-			button.Size = UDim2.new(1, 0, 0, 36)
+			button.Size = UDim2.new(1, 0, 0, 40)
 			button.LayoutOrder = #parentCard:GetChildren()
-			button.BackgroundColor3 = destructive and Color3.fromRGB(155, 40, 58) or window.Theme.Accent
+			button.TextXAlignment = Enum.TextXAlignment.Left
+			button.TextSize = 12
+			button.BackgroundColor3 = destructive and Color3.fromRGB(57, 25, 38) or window.Theme.Card
+			AddPadding(button, 0, 0, 14, 38)
 			if not destructive then
-				RegisterThemeObject(window, button, "BackgroundColor3", "Accent")
+				RegisterThemeObject(window, button, "BackgroundColor3", "Card")
 			end
-			Corner(button, 10)
+			local buttonStroke = Stroke(button, destructive and Color3.fromRGB(117, 47, 67) or window.Theme.CardBorder)
+			if not destructive then
+				RegisterThemeObject(window, buttonStroke, "Color", "CardBorder")
+			end
+			local arrow = NewLabel(button, "›", 20, destructive and Color3.fromRGB(255, 160, 180) or window.Theme.AccentLight)
+			arrow.AnchorPoint = Vector2.new(1, 0.5)
+			arrow.Position = UDim2.new(1, -12, 0.5, 0)
+			arrow.Size = UDim2.fromOffset(18, 24)
+			arrow.TextXAlignment = Enum.TextXAlignment.Center
+			if not destructive then
+				RegisterThemeObject(window, arrow, "TextColor3", "AccentLight")
+			end
 			AddConnection(window, button.MouseEnter, function()
 				if not destructive then
 					TweenService:Create(button, TweenInfo.new(0.12), {
-						BackgroundColor3 = window.Theme.Accent:Lerp(Color3.new(1, 1, 1), 0.12),
+						BackgroundColor3 = window.Theme.Accent:Lerp(window.Theme.Background, 0.58),
+					}):Play()
+					TweenService:Create(buttonStroke, TweenInfo.new(0.12), {
+						Color = window.Theme.Accent,
+					}):Play()
+					TweenService:Create(arrow, TweenInfo.new(0.12), {
+						Position = UDim2.new(1, -9, 0.5, 0),
 					}):Play()
 				end
 			end)
 			AddConnection(window, button.MouseLeave, function()
 				if not destructive then
 					TweenService:Create(button, TweenInfo.new(0.12), {
-						BackgroundColor3 = window.Theme.Accent,
+						BackgroundColor3 = window.Theme.Card,
+					}):Play()
+					TweenService:Create(buttonStroke, TweenInfo.new(0.12), {
+						Color = window.Theme.CardBorder,
+					}):Play()
+					TweenService:Create(arrow, TweenInfo.new(0.12), {
+						Position = UDim2.new(1, -12, 0.5, 0),
 					}):Play()
 				end
 			end)
@@ -1387,7 +1520,7 @@ Library:DestroyAll()
 local Hub = Library:CreateWindow({
 	Title = "CORE HUB",
 	Subtitle = "Universal Script Collection",
-	Size = UDim2.fromOffset(720, 480),
+	Size = UDim2.fromOffset(820, 540),
 	ToggleKey = Enum.KeyCode.RightShift,
 	Theme = "Neon Indigo",
 })
