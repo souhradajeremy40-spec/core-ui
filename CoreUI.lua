@@ -21,6 +21,7 @@
             Theme = "Obsidian Gold",
             BackgroundStyle = "Aurora Veil",
             BackgroundEffects = true,
+            LogoWatermark = true,
         })
         local Tab = Hub:CreateTab("Main", "⚡")
         local Card = Tab:AddCard("Player")
@@ -55,6 +56,7 @@
         Hub:Toggle(visible?) / Hub:Destroy() / Hub:SetTitle(title)
         Hub:SetAccent(Color3) / Hub:SetTheme(themeName)
         Hub:SetBackgroundStyle(styleName) / Hub:SetBackgroundEffectsEnabled(enabled)
+        Hub:SetLogoWatermarkEnabled(enabled)
         Hub:SetScale(scale) / Hub:SetToggleKey(Enum.KeyCode)
         Hub:SetToggleKey(Enum.KeyCode) / Hub:Notify(options)
         Hub:ShowLoadingScreen({Duration = 2.5, Stages = {...}})
@@ -67,6 +69,7 @@ local UserInputService = game:GetService("UserInputService")
 local ContextActionService = game:GetService("ContextActionService")
 
 local LocalPlayer = Players.LocalPlayer
+local CORE_LOGO_IMAGE = "rbxassetid://139446870607335"
 local Library = {}
 local Windows = {}
 
@@ -483,6 +486,7 @@ function Library:CreateWindow(options)
 		ToggleKey = options.ToggleKey or Enum.KeyCode.F4,
 		BackgroundStyle = BackdropPresets[options.BackgroundStyle] and options.BackgroundStyle or "Aurora Veil",
 		BackgroundEffectsEnabled = options.BackgroundEffects ~= false,
+		LogoWatermark = options.LogoWatermark ~= false,
 		ScaleValue = 1,
 		BackgroundOrbs = {},
 		BackgroundDots = {},
@@ -517,6 +521,18 @@ function Library:CreateWindow(options)
 	window.Frame = frame
 	RegisterThemeObject(window, frame, "BackgroundColor3", "Background")
 	Corner(frame, 20)
+
+	local logoBackdrop = Make("ImageLabel", {
+		Name = "CoreLogoWatermark",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		Image = CORE_LOGO_IMAGE,
+		ImageTransparency = 0.9,
+		ScaleType = Enum.ScaleType.Fit,
+		ZIndex = 1,
+		Visible = window.LogoWatermark,
+	}, frame)
+	window.LogoBackdrop = logoBackdrop
 
 	local outline = Stroke(frame, window.Theme.Accent, 1.5)
 	RegisterThemeObject(window, outline, "Color", "Accent")
@@ -1003,6 +1019,13 @@ function Library:CreateWindow(options)
 		end
 		for _, orb in ipairs(self.BackgroundOrbs) do
 			orb.Visible = self.BackgroundEffectsEnabled
+		end
+	end
+
+	function window:SetLogoWatermarkEnabled(enabled)
+		self.LogoWatermark = enabled == true
+		if self.LogoBackdrop and self.LogoBackdrop.Parent then
+			self.LogoBackdrop.Visible = self.LogoWatermark
 		end
 	end
 
@@ -1771,6 +1794,15 @@ function Library:CreateWindow(options)
 			Color = ColorSequence.new(window.Theme.Background, window.Theme.Sidebar),
 			Rotation = 35,
 		}, overlay)
+		Make("ImageLabel", {
+			Name = "CoreLogoBackdrop",
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+			Image = CORE_LOGO_IMAGE,
+			ImageTransparency = 0.48,
+			ScaleType = Enum.ScaleType.Fit,
+			ZIndex = 101,
+		}, overlay)
 		local overlayTween = TweenService:Create(
 			overlayGradient,
 			TweenInfo.new(14, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1, true),
@@ -1843,54 +1875,59 @@ function Library:CreateWindow(options)
 			Scale = 1,
 		}):Play()
 
-		local logoRing = Make("Frame", {
-			Name = "CoreLogoRing",
+		local logoFrame = Make("Frame", {
+			Name = "CoreLoadingLogoFrame",
 			AnchorPoint = Vector2.new(0.5, 0),
-			Position = UDim2.new(0.5, 0, 0, 22),
-			Size = UDim2.fromOffset(72, 72),
-			BackgroundColor3 = window.Theme.Accent,
+			Position = UDim2.new(0.5, 0, 0, 10),
+			Size = UDim2.fromOffset(226, 128),
+			BackgroundColor3 = window.Theme.Background,
+			BackgroundTransparency = 0.12,
 			BorderSizePixel = 0,
 			ZIndex = 104,
 		}, card)
-		Corner(logoRing, 36)
-		RegisterThemeObject(window, logoRing, "BackgroundColor3", "Accent")
-		local ringStroke = Stroke(logoRing, window.Theme.AccentLight, 2)
-		RegisterThemeObject(window, ringStroke, "Color", "AccentLight")
-		local ringGradient = Make("UIGradient", {
+		Corner(logoFrame, 14)
+		RegisterThemeObject(window, logoFrame, "BackgroundColor3", "Background")
+		local logoStroke = Stroke(logoFrame, window.Theme.Accent, 1.5)
+		RegisterThemeObject(window, logoStroke, "Color", "Accent")
+		logoStroke.Transparency = 0.18
+		local logoGradient = Make("UIGradient", {
 			Color = ColorSequence.new({
 				ColorSequenceKeypoint.new(0, window.Theme.Accent),
 				ColorSequenceKeypoint.new(0.5, window.Theme.AccentCyan),
 				ColorSequenceKeypoint.new(1, window.Theme.AccentLight),
 			}),
-		}, ringStroke)
-		local ringTween = TweenService:Create(
-			ringGradient,
+		}, logoStroke)
+		local logoTween = TweenService:Create(
+			logoGradient,
 			TweenInfo.new(3, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1),
 			{Rotation = 360}
 		)
-		ringTween:Play()
-		table.insert(window.Tweens, ringTween)
+		logoTween:Play()
+		table.insert(window.Tweens, logoTween)
 
 		Make("ImageLabel", {
-			Name = "Avatar",
+			Name = "CoreLogo",
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.new(1, -8, 1, -8),
+			Size = UDim2.new(1, -12, 1, -12),
 			BackgroundTransparency = 1,
-			Image = string.format("rbxthumb://type=AvatarHeadShot&id=%d&w=150&h=150", LocalPlayer.UserId),
+			Image = CORE_LOGO_IMAGE,
+			ImageTransparency = 0.04,
+			ScaleType = Enum.ScaleType.Fit,
 			ZIndex = 105,
-		}, logoRing)
+		}, logoFrame)
 
-		local loadingTitle = NewLabel(card, loadingOptions.Title or "CORE UI", 20, window.Theme.Text, Enum.Font.GothamBold)
+		local loadingTitle = NewLabel(card, loadingOptions.Title or "CORE SCRIPT HUB", 17,
+			window.Theme.Text, Enum.Font.GothamBold)
 		loadingTitle.AnchorPoint = Vector2.new(0.5, 0)
-		loadingTitle.Position = UDim2.new(0.5, 0, 0, 106)
-		loadingTitle.Size = UDim2.new(1, -40, 0, 26)
+		loadingTitle.Position = UDim2.new(0.5, 0, 0, 142)
+		loadingTitle.Size = UDim2.new(1, -40, 0, 23)
 		loadingTitle.TextXAlignment = Enum.TextXAlignment.Center
 		loadingTitle.ZIndex = 104
 		local loadingSubtitle = NewLabel(card, loadingOptions.Subtitle or "BUILDING YOUR HUB EXPERIENCE", 10,
 			window.Theme.AccentLight, Enum.Font.GothamBold)
 		loadingSubtitle.AnchorPoint = Vector2.new(0.5, 0)
-		loadingSubtitle.Position = UDim2.new(0.5, 0, 0, 134)
+		loadingSubtitle.Position = UDim2.new(0.5, 0, 0, 166)
 		loadingSubtitle.Size = UDim2.new(1, -40, 0, 18)
 		loadingSubtitle.TextXAlignment = Enum.TextXAlignment.Center
 		loadingSubtitle.ZIndex = 104
@@ -2097,6 +2134,13 @@ Backdrop:CreateToggle({
 	Default = true,
 	Callback = function(enabled)
 		Hub:SetBackgroundEffectsEnabled(enabled)
+	end,
+})
+Backdrop:CreateToggle({
+	Name = "CORE Logo Watermark",
+	Default = true,
+	Callback = function(enabled)
+		Hub:SetLogoWatermarkEnabled(enabled)
 	end,
 })
 
